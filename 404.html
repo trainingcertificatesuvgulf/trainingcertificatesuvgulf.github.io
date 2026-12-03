@@ -20,57 +20,50 @@ body {
   color: #17231b;
 }
 
-/* WHITE HEADER */
+/* HEADER */
 
 header {
   background: #ffffff;
-  color: #263b48;
   text-align: center;
-  padding: 22px 14px;
+  padding: 14px 12px 18px;
 }
 
 .company-logo {
   display: block;
-  width: 250px;
-  max-width: 85%;
+  width: 175px;
+  max-width: 65%;
   height: auto;
-  margin: 0 auto 14px;
+  margin: 0 auto 10px;
   object-fit: contain;
 }
 
 .verification-text {
-  font-size: 16px;
-  font-weight: 600;
+  color: #087a3e;
+  font-size: 17px;
+  font-weight: 700;
   line-height: 1.5;
-  color: #263b48;
 }
 
-/* MAIN CONTENT */
+/* CERTIFICATE AREA */
 
 main {
   max-width: 900px;
-  margin: 24px auto;
+  margin: 22px auto;
   padding: 0 12px;
 }
 
 .card {
-  background: white;
-  padding: 18px;
+  background: #ffffff;
+  padding: 12px;
   border-radius: 14px;
   box-shadow: 0 3px 15px #0001;
-}
-
-h3 {
-  text-align: center;
-  margin: 4px 0 14px;
-  font-size: 24px;
-  overflow-wrap: anywhere;
 }
 
 #status {
   text-align: center;
   color: #526157;
-  margin: 12px 0 18px;
+  font-size: 14px;
+  margin: 10px 0;
   line-height: 1.5;
 }
 
@@ -83,7 +76,7 @@ h3 {
   width: 100%;
   height: auto;
   margin: 0 auto 14px;
-  background: white;
+  background: #ffffff;
   box-shadow: 0 2px 8px #0002;
 }
 
@@ -92,29 +85,30 @@ h3 {
   color: #b42318;
   text-align: center;
   padding: 18px;
+  line-height: 1.5;
 }
 
 /* MOBILE */
 
 @media (max-width: 480px) {
   header {
-    padding: 18px 10px;
+    padding: 12px 10px 16px;
   }
 
   .company-logo {
-    width: 220px;
+    width: 155px;
   }
 
   .verification-text {
-    font-size: 14px;
+    font-size: 15px;
+  }
+
+  main {
+    margin: 16px auto;
   }
 
   .card {
-    padding: 14px;
-  }
-
-  h3 {
-    font-size: 21px;
+    padding: 9px;
   }
 }
 </style>
@@ -122,9 +116,10 @@ h3 {
 
 <body>
 
-<!-- HEADER -->
+<!-- WHITE HEADER -->
 
 <header>
+
   <img
     src="/logo.png"
     alt="UV GULF Inspection and Training"
@@ -134,14 +129,14 @@ h3 {
   <div class="verification-text">
     Certificate successfully verified from UV GULF.
   </div>
+
 </header>
 
-<!-- CERTIFICATE VIEWER -->
+<!-- PDF VIEWER -->
 
 <main>
-  <div class="card">
 
-    <h3 id="heading">Certificate Verification</h3>
+  <div class="card">
 
     <p id="status">Loading certificate...</p>
 
@@ -150,6 +145,7 @@ h3 {
     <div id="pdfViewer"></div>
 
   </div>
+
 </main>
 
 <!-- PDF.JS -->
@@ -178,9 +174,6 @@ async function loadCertificate() {
     status.textContent = "Invalid certificate number.";
     return;
   }
-
-  document.getElementById("heading").textContent =
-    "Certificate No. " + id;
 
   const pdfUrl =
     "/certificates/" + encodeURIComponent(id) + ".pdf";
@@ -246,21 +239,22 @@ async function loadCertificate() {
           pixelRatio, 0, 0
         ]
       }).promise;
+
     }
 
-    status.textContent =
-      "Certificate successfully verified for viewing.";
+    status.style.display = "none";
 
   } catch (error) {
 
     console.error(error);
 
-    status.textContent = "";
+    status.style.display = "none";
 
     errorBox.style.display = "block";
 
     errorBox.textContent =
       "Unable to load this certificate. Please check the certificate number or try again later.";
+
   }
 }
 
