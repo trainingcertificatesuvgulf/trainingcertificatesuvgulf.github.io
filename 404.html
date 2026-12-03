@@ -5,59 +5,198 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#087a3e">
-<title>Certificate Verification</title>
+
+<title>UV Gulf Certificate Verification</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f3f7f4;font-family:Arial,sans-serif;color:#17231b}
-header{background:#087a3e;color:white;text-align:center;padding:22px 12px}
-header h2{margin:0;font-size:21px}
-main{max-width:900px;margin:25px auto;padding:0 14px}
-.card{background:white;padding:20px;border-radius:12px;box-shadow:0 3px 15px #0001}
-h3{text-align:center;margin:4px 0 15px}
-#status{text-align:center;color:#526157;margin:12px 0}
-#viewer{width:100%;height:75vh;border:0;border-radius:8px;background:#eee}
-.hidden{display:none}
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f3f7f4;
+  font-family: Arial, sans-serif;
+  color: #17231b;
+}
+
+header {
+  background: #087a3e;
+  color: white;
+  text-align: center;
+  padding: 22px 12px;
+}
+
+header h2 {
+  margin: 0;
+  font-size: 21px;
+}
+
+header div {
+  margin-top: 5px;
+}
+
+main {
+  max-width: 900px;
+  margin: 24px auto;
+  padding: 0 12px;
+}
+
+.card {
+  background: white;
+  padding: 18px;
+  border-radius: 14px;
+  box-shadow: 0 3px 15px #0001;
+}
+
+h3 {
+  text-align: center;
+  margin: 4px 0 14px;
+  font-size: 24px;
+  overflow-wrap: anywhere;
+}
+
+#status {
+  text-align: center;
+  color: #526157;
+  margin: 12px 0 18px;
+  line-height: 1.5;
+}
+
+#pdfViewer {
+  width: 100%;
+}
+
+.pdf-page {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto 14px;
+  background: white;
+  box-shadow: 0 2px 8px #0002;
+}
+
+#error {
+  display: none;
+  color: #b42318;
+  text-align: center;
+  padding: 18px;
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<h2>UV Gulf Training Certificates</h2>
-<div>Certificate Verification</div>
+  <h2>UV Gulf Training Certificates</h2>
+  <div>Certificate Verification</div>
 </header>
+
 <main>
-<div class="card">
-<h3 id="heading">Certificate Verification</h3>
-<p id="status">Loading...</p>
-<iframe id="viewer" class="hidden"
-title="Certificate PDF"></iframe>
-</div>
+  <div class="card">
+
+    <h3 id="heading">Certificate Verification</h3>
+
+    <p id="status">Loading certificate...</p>
+
+    <div id="error"></div>
+
+    <div id="pdfViewer"></div>
+
+  </div>
 </main>
-<script>
-(function(){
- const path=location.pathname.split('/').filter(Boolean);
- const id=path[0]==='certificate'
-   ? (path[1]||'')
-   : new URLSearchParams(location.search).get('certificate');
 
- const status=document.getElementById('status');
- const viewer=document.getElementById('viewer');
+<script type="module">
+import * as pdfjsLib from
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs";
 
- if(!id || !/^[A-Za-z0-9_-]+$/.test(id)){
-   status.textContent='Invalid certificate number.';
-   return;
- }
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
 
- document.getElementById('heading').textContent=
-   'Certificate No. '+id;
+const status = document.getElementById("status");
+const viewer = document.getElementById("pdfViewer");
+const errorBox = document.getElementById("error");
 
- viewer.src='/certificates/'+encodeURIComponent(id)+'.pdf#toolbar=0&navpanes=0';
+async function loadCertificate() {
 
- viewer.onload=function(){
-   viewer.classList.remove('hidden');
-   status.textContent='Certificate viewer opened.';
- };
-})();
+  const path = location.pathname.split("/").filter(Boolean);
+
+  const id = path[0] === "certificate"
+    ? (path[1] || "")
+    : new URLSearchParams(location.search).get("certificate");
+
+  if (!id || !/^[A-Za-z0-9_-]+$/.test(id)) {
+    status.textContent = "Invalid certificate number.";
+    return;
+  }
+
+  document.getElementById("heading").textContent =
+    "Certificate No. " + id;
+
+  const pdfUrl =
+    "/certificates/" + encodeURIComponent(id) + ".pdf";
+
+  try {
+
+    status.textContent = "Loading certificate PDF...";
+
+    const loadingTask = pdfjsLib.getDocument(pdfUrl);
+    const pdf = await loadingTask.promise;
+
+    viewer.innerHTML = "";
+
+    for (let pageNumber = 1;
+         pageNumber <= pdf.numPages;
+         pageNumber++) {
+
+      status.textContent =
+        "Loading page " + pageNumber + " of " + pdf.numPages + "...";
+
+      const page = await pdf.getPage(pageNumber);
+
+      const containerWidth = viewer.clientWidth || 700;
+      const originalViewport = page.getViewport({ scale: 1 });
+
+      const scale = containerWidth / originalViewport.width;
+      const viewport = page.getViewport({ scale });
+
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.floor(viewport.width * pixelRatio);
+      canvas.height = Math.floor(viewport.height * pixelRatio);
+
+      canvas.className = "pdf-page";
+      canvas.style.width = "100%";
+      canvas.style.height = "auto";
+
+      viewer.appendChild(canvas);
+
+      await page.render({
+        canvasContext: context,
+        viewport: viewport,
+        transform: [pixelRatio, 0, 0, pixelRatio, 0, 0]
+      }).promise;
+    }
+
+    status.textContent =
+      "Certificate successfully verified for viewing.";
+
+  } catch (error) {
+
+    console.error(error);
+
+    status.textContent = "";
+    errorBox.style.display = "block";
+    errorBox.textContent =
+      "Unable to load this certificate. Please check the certificate number or try again later.";
+  }
+}
+
+loadCertificate();
 </script>
+
 </body>
 </html>
-
