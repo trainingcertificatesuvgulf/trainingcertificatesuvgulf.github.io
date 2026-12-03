@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#087a3e">
+<meta name="theme-color" content="#ffffff">
 
 <title>UV Gulf Certificate Verification</title>
 
@@ -20,21 +20,32 @@ body {
   color: #17231b;
 }
 
+/* WHITE HEADER */
+
 header {
-  background: #087a3e;
-  color: white;
+  background: #ffffff;
+  color: #263b48;
   text-align: center;
-  padding: 22px 12px;
+  padding: 22px 14px;
 }
 
-header h2 {
-  margin: 0;
-  font-size: 21px;
+.company-logo {
+  display: block;
+  width: 250px;
+  max-width: 85%;
+  height: auto;
+  margin: 0 auto 14px;
+  object-fit: contain;
 }
 
-header div {
-  margin-top: 5px;
+.verification-text {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #263b48;
 }
+
+/* MAIN CONTENT */
 
 main {
   max-width: 900px;
@@ -82,15 +93,50 @@ h3 {
   text-align: center;
   padding: 18px;
 }
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+  header {
+    padding: 18px 10px;
+  }
+
+  .company-logo {
+    width: 220px;
+  }
+
+  .verification-text {
+    font-size: 14px;
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  h3 {
+    font-size: 21px;
+  }
+}
 </style>
 </head>
 
 <body>
 
+<!-- HEADER -->
+
 <header>
-  <h2>UV Gulf Training Certificates</h2>
-  <div>Certificate Verification</div>
+  <img
+    src="/logo.png"
+    alt="UV GULF Inspection and Training"
+    class="company-logo"
+  >
+
+  <div class="verification-text">
+    Certificate successfully verified from UV GULF.
+  </div>
 </header>
+
+<!-- CERTIFICATE VIEWER -->
 
 <main>
   <div class="card">
@@ -106,7 +152,10 @@ h3 {
   </div>
 </main>
 
+<!-- PDF.JS -->
+
 <script type="module">
+
 import * as pdfjsLib from
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs";
 
@@ -141,34 +190,49 @@ async function loadCertificate() {
     status.textContent = "Loading certificate PDF...";
 
     const loadingTask = pdfjsLib.getDocument(pdfUrl);
+
     const pdf = await loadingTask.promise;
 
     viewer.innerHTML = "";
 
-    for (let pageNumber = 1;
-         pageNumber <= pdf.numPages;
-         pageNumber++) {
+    for (
+      let pageNumber = 1;
+      pageNumber <= pdf.numPages;
+      pageNumber++
+    ) {
 
       status.textContent =
-        "Loading page " + pageNumber + " of " + pdf.numPages + "...";
+        "Loading page " + pageNumber +
+        " of " + pdf.numPages + "...";
 
       const page = await pdf.getPage(pageNumber);
 
       const containerWidth = viewer.clientWidth || 700;
-      const originalViewport = page.getViewport({ scale: 1 });
 
-      const scale = containerWidth / originalViewport.width;
-      const viewport = page.getViewport({ scale });
+      const originalViewport =
+        page.getViewport({ scale: 1 });
+
+      const scale =
+        containerWidth / originalViewport.width;
+
+      const viewport =
+        page.getViewport({ scale });
 
       const canvas = document.createElement("canvas");
+
       const context = canvas.getContext("2d");
 
-      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      const pixelRatio =
+        Math.min(window.devicePixelRatio || 1, 2);
 
-      canvas.width = Math.floor(viewport.width * pixelRatio);
-      canvas.height = Math.floor(viewport.height * pixelRatio);
+      canvas.width =
+        Math.floor(viewport.width * pixelRatio);
+
+      canvas.height =
+        Math.floor(viewport.height * pixelRatio);
 
       canvas.className = "pdf-page";
+
       canvas.style.width = "100%";
       canvas.style.height = "auto";
 
@@ -177,7 +241,10 @@ async function loadCertificate() {
       await page.render({
         canvasContext: context,
         viewport: viewport,
-        transform: [pixelRatio, 0, 0, pixelRatio, 0, 0]
+        transform: [
+          pixelRatio, 0, 0,
+          pixelRatio, 0, 0
+        ]
       }).promise;
     }
 
@@ -189,13 +256,16 @@ async function loadCertificate() {
     console.error(error);
 
     status.textContent = "";
+
     errorBox.style.display = "block";
+
     errorBox.textContent =
       "Unable to load this certificate. Please check the certificate number or try again later.";
   }
 }
 
 loadCertificate();
+
 </script>
 
 </body>
